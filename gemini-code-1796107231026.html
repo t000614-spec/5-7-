@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5音・7音 ことばカード 〜俳句・短歌をつくろう〜</title>
+  <style>
+    :root {
+      --bg-cream: #fffaf2;
+      --bg-pattern: #fff2df;
+      --card-5-bg: #fff0f3;
+      --card-5-border: #ff9eb5;
+      --card-5-badge: #ff6b8b;
+      --card-7-bg: #eef9ff;
+      --card-7-border: #7ec8f2;
+      --card-7-badge: #3aa0dc;
+      --accent-yellow: #ffd95a;
+      --accent-yellow-shadow: #e0b222;
+      --accent-green: #7dd89b;
+      --accent-green-shadow: #4db370;
+      --accent-purple: #b89cf7;
+      --accent-purple-shadow: #8c6cd9;
+      --text-main: #3d352e;
+      --text-sub: #7a6f66;
+      --white: #ffffff;
+      --shadow-soft: 0 6px 16px rgba(90, 70, 50, 0.08);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(var(--bg-pattern) 2px, transparent 2px);
+      background-size: 24px 24px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    /* ヘッダー */
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .app-title {
+      margin: 0 0 6px;
+      font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+      font-weight: 800;
+      color: #544237;
+      letter-spacing: 0.04em;
+    }
+
+    .app-subtitle {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--text-sub);
+    }
+
+    /* モード切り替えバー */
+    .mode-switcher {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 18px 0 22px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      border: 3px solid #e5d8c8;
+      background: var(--white);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 800;
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 0 #e5d8c8;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .mode-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #e5d8c8;
+    }
+
+    .mode-btn.active {
+      background: #ff8aa5;
+      border-color: #f06586;
+      color: var(--white);
+      box-shadow: 0 4px 0 #d94d70;
+    }
+
+    .mode-btn.active.tanka-active {
+      background: #5cb6eb;
+      border-color: #3d9ad4;
+      box-shadow: 0 4px 0 #2b7fb5;
+    }
+
+    .mode-badge {
+      font-size: 0.82rem;
+      background: rgba(255, 255, 255, 0.28);
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .mode-btn:not(.active) .mode-badge {
+      background: #f5eee6;
+      color: var(--text-sub);
+    }
+
+    /* メインレイアウト */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid #f2e6d8;
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #544237;
+    }
+
+    .hint-text {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    /* カード一覧エリア */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      perspective: 1000px;
+    }
+
+    .card-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .word-card {
+      flex: 1;
+      position: relative;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      transform-style: preserve-3d;
+      min-height: 76px;
+    }
+
+    .word-card.type-5 {
+      background: var(--card-5-bg);
+      border: 3px solid var(--card-5-border);
+      box-shadow: 0 5px 0 #f4b8c7;
+    }
+
+    .word-card.type-7 {
+      background: var(--card-7-bg);
+      border: 3px solid var(--card-7-border);
+      box-shadow: 0 5px 0 #abdaf5;
+    }
+
+    .word-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .word-card:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .word-card.locked {
+      opacity: 0.92;
+      filter: saturate(0.85);
+    }
+
+    /* カードめくりアニメーション */
+    .word-card.flipping {
+      animation: flipCard 0.36s ease-in-out;
+    }
+
+    @keyframes flipCard {
+      0% {
+        transform: rotateX(0deg) scale(1);
+      }
+      45% {
+        transform: rotateX(88deg) scale(0.96);
+      }
+      55% {
+        transform: rotateX(-88deg) scale(0.96);
+      }
+      100% {
+        transform: rotateX(0deg) scale(1);
+      }
+    }
+
+    /* 読み上げ中ハイライト */
+    .word-card.speaking {
+      outline: 4px solid #ffb703;
+      transform: scale(1.02);
+    }
+
+    .card-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .ku-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .mora-badge {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--white);
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .type-5 .mora-badge {
+      background: var(--card-5-badge);
+    }
+
+    .type-7 .mora-badge {
+      background: var(--card-7-badge);
+    }
+
+    .card-word-wrap {
+      flex: 1;
+      text-align: center;
+    }
+
+    .card-word-main {
+      font-size: clamp(1.3rem, 2.8vw, 1.65rem);
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: 0.06em;
+      line-height: 1.25;
+    }
+
+    .card-word-sub {
+      font-size: 0.84rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .card-tap-icon {
+      font-size: 1.15rem;
+      color: var(--text-sub);
+      opacity: 0.7;
+      flex-shrink: 0;
+    }
+
+    /* ロックボタン（気に入った句を固定） */
+    .lock-btn {
+      width: 46px;
+      border-radius: 14px;
+      border: 2px solid #e6ddd2;
+      background: #fcf9f5;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .lock-btn:hover {
+      background: #f5ede2;
+    }
+
+    .lock-btn.is-locked {
+      background: #fff3cd;
+      border-color: #f0c040;
+    }
+
+    /* アクションボタン群 */
+    .shuffle-area {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .big-btn {
+      border: none;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 1.12rem;
+      font-weight: 800;
+      padding: 14px 24px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      width: 100%;
+    }
+
+    .btn-shuffle {
+      background: var(--accent-yellow);
+      color: #543e00;
+      box-shadow: 0 5px 0 var(--accent-yellow-shadow);
+    }
+
+    .btn-shuffle:hover {
+      filter: brightness(1.03);
+      transform: translateY(-2px);
+    }
+
+    .btn-shuffle:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--accent-yellow-shadow);
+    }
+
+    .btn-speak {
+      background: var(--accent-green);
+      color: #124725;
+      box-shadow: 0 5px 0 var(--accent-green-shadow);
+    }
+
+    .btn-speak:hover {
+      filter: brightness(1.03);
+      transform: translateY(-2px);
+    }
+
+    .btn-speak:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--accent-green-shadow);
+    }
+
+    .btn-speak.speaking-now {
+      background: #ff8e72;
+      color: var(--white);
+      box-shadow: 0 5px 0 #d96348;
+    }
+
+    /* 完成作品パネル（短冊・和紙風） */
+    .poem-stage {
+      background: linear-gradient(180deg, #fffdf8 0%, #fdf5e6 100%);
+      border: 3px solid #e7d4b5;
+      border-radius: var(--radius-md);
+      padding: 24px 16px;
+      min-height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+
+    .poem-stage::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1.5px dashed #e2cba8;
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    /* 縦書き表示 */
+    .poem-display.vertical {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 8px 6px;
+    }
+
+    .poem-display.vertical .poem-line {
+      font-size: clamp(1.5rem, 3.2vw, 2rem);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #362c24;
+      padding: 8px 6px;
+      border-radius: 10px;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    /* 短歌・俳句らしい段差 */
+    .poem-display.vertical .poem-line:nth-child(2) {
+      margin-top: 16px;
+    }
+    .poem-display.vertical .poem-line:nth-child(3) {
+      margin-top: 32px;
+    }
+    .poem-display.vertical .poem-line:nth-child(4) {
+      margin-top: 12px;
+    }
+    .poem-display.vertical .poem-line:nth-child(5) {
+      margin-top: 28px;
+    }
+
+    /* 横書き表示（切り替え対応） */
+    .poem-display.horizontal {
+      writing-mode: horizontal-tb;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .poem-display.horizontal .poem-line {
+      font-size: clamp(1.35rem, 3vw, 1.8rem);
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #362c24;
+      padding: 6px 16px;
+      border-radius: 10px;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .poem-line.speaking {
+      background-color: #ffe89e;
+      color: #8c4a00;
+      transform: scale(1.06);
+    }
+
+    .direction-toggle {
+      border: 2px solid #e0d3c3;
+      background: #faf5ee;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    .direction-toggle:hover {
+      background: #f0e6d8;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .speed-btn {
+      border: 2px solid #e0d3c3;
+      background: var(--white);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: #dff5e6;
+      border-color: var(--accent-green-shadow);
+      color: #16592e;
+    }
+
+    /* カード自作・追加セクション */
+    .creator-section {
+      margin-top: 22px;
+    }
+
+    .creator-form {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #544237;
+    }
+
+    .type-selector {
+      display: flex;
+      gap: 6px;
+    }
+
+    .type-radio-btn {
+      border: 2px solid #e0d3c3;
+      background: #faf6f0;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .type-radio-btn.active-5 {
+      background: var(--card-5-bg);
+      border-color: var(--card-5-badge);
+      color: #b8294b;
+    }
+
+    .type-radio-btn.active-7 {
+      background: var(--card-7-bg);
+      border-color: var(--card-7-badge);
+      color: #166596;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      border: 2px solid #dfd3c5;
+      border-radius: 12px;
+      background: #fffdf9;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-purple);
+      background: var(--white);
+    }
+
+    .btn-add {
+      background: var(--accent-purple);
+      color: var(--white);
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 12px 22px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--accent-purple-shadow);
+      transition: transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .btn-add:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--accent-purple-shadow);
+    }
+
+    .toast-msg {
+      margin-top: 10px;
+      min-height: 1.4em;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #2b7a4b;
+    }
+
+    .toast-msg.error {
+      color: #d64545;
+    }
+
+    /* 登録カード一覧（折りたたみ） */
+    .word-bank-details {
+      margin-top: 14px;
+      border-top: 2px dashed #eee3d5;
+      padding-top: 12px;
+    }
+
+    .word-bank-details summary {
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--text-sub);
+      user-select: none;
+    }
+
+    .word-bank-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .bank-col h4 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .word-chip.chip-5 {
+      background: var(--card-5-bg);
+      border: 1.5px solid var(--card-5-border);
+    }
+
+    .word-chip.chip-7 {
+      background: var(--card-7-bg);
+      border: 1.5px solid var(--card-7-border);
+    }
+
+    .chip-delete {
+      border: none;
+      background: rgba(0, 0, 0, 0.08);
+      color: var(--text-main);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .chip-delete:hover {
+      background: #ff6b6b;
+      color: var(--white);
+    }
+
+    .reset-row {
+      margin-top: 12px;
+      text-align: right;
+    }
+
+    .btn-reset {
+      border: 1.5px solid #dfd3c5;
+      background: #faf6f0;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: #f0e6d8;
+    }
+
+    /* タブレット・スマホ向けレスポンシブ */
+    @media (max-width: 820px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .poem-stage {
+        min-height: 260px;
+      }
+
+      .creator-form {
+        grid-template-columns: 1fr;
+      }
+
+      .word-bank-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 class="app-title">🌸 5音・7音 ことばカード 🌸</h1>
+      <p class="app-subtitle">カードをめくって、自分だけの俳句（はいく）・短歌（たんか）をつくろう！</p>
+
+      <div class="mode-switcher" role="tablist" aria-label="モードきりかえ">
+        <button id="btnModeHaiku" class="mode-btn active" role="tab" aria-selected="true">
+          俳句（はいく）モード <span class="mode-badge">5・7・5</span>
+        </button>
+        <button id="btnModeTanka" class="mode-btn" role="tab" aria-selected="false">
+          短歌（たんか）モード <span class="mode-badge">5・7・5・7・7</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- 左側：言葉カード操作パネル -->
+      <section class="panel" aria-label="ことばカード">
+        <div class="panel-title">
+          <span>🎴 ことばカード</span>
+          <span class="hint-text">タップでくるっとめくれるよ！</span>
+        </div>
+
+        <div id="cardsStack" class="cards-stack"></div>
+
+        <div class="shuffle-area">
+          <button id="btnShuffleAll" class="big-btn btn-shuffle">
+            🎲 まとめてしゃっふる！
+          </button>
+        </div>
+      </section>
+
+      <!-- 右側：完成作品と音読パネル -->
+      <section class="panel" aria-label="かんせいした作品">
+        <div class="panel-title">
+          <span>✨ かんせいした作品</span>
+          <button id="btnToggleDirection" class="direction-toggle" title="たてがき・よこがきを切りかえます">
+            よこがきにする
+          </button>
+        </div>
+
+        <div class="poem-stage">
+          <div id="poemDisplay" class="poem-display vertical" aria-live="polite"></div>
+        </div>
+
+        <button id="btnSpeak" class="big-btn btn-speak">
+          🔊 声に出して読む
+        </button>
+
+        <div class="speed-control">
+          <span>よむはやさ：</span>
+          <button class="speed-btn active" data-rate="0.72">ゆっくり</button>
+          <button class="speed-btn" data-rate="0.92">ふつう</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 下部：オリジナル言葉カードの追加 -->
+    <section class="panel creator-section" aria-label="あたらしいカードをつくる">
+      <div class="panel-title">
+        <span>✏️ じぶんのことばカードを追加しよう</span>
+        <span class="hint-text">思いついた5音・7音のことばを入れられるよ</span>
+      </div>
+
+      <form id="creatorForm" class="creator-form">
+        <div class="form-group">
+          <span class="form-label">音のかず</span>
+          <div class="type-selector">
+            <button type="button" id="selectType5" class="type-radio-btn active-5">5音</button>
+            <button type="button" id="selectType7" class="type-radio-btn">7音</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inputWord" class="form-label">ことば（必須）</label>
+          <input id="inputWord" class="text-input" type="text" maxlength="20" placeholder="例：さくらさく / ともだちとあそぶ" required>
+        </div>
+
+        <div class="form-group">
+          <label for="inputReading" class="form-label">よみがな（かんじのとき・任意）</label>
+          <input id="inputReading" class="text-input" type="text" maxlength="25" placeholder="例：さくらさく（ひらがな）">
+        </div>
+
+        <button type="submit" class="btn-add">＋ カードをついか</button>
+      </form>
+
+      <div id="toastMsg" class="toast-msg" aria-live="polite"></div>
+
+      <details class="word-bank-details">
+        <summary>📚 入っていることばカードを見る・けす（<span id="wordCountLabel"></span>）</summary>
+        <div class="word-bank-grid">
+          <div class="bank-col">
+            <h4>🌸 5音のことば（<span id="count5">0</span>まい）</h4>
+            <div id="bankList5" class="chip-list"></div>
+          </div>
+          <div class="bank-col">
+            <h4>🍃 7音のことば（<span id="count7">0</span>まい）</h4>
+            <div id="bankList7" class="chip-list"></div>
+          </div>
+        </div>
+        <div class="reset-row">
+          <button type="button" id="btnResetWords" class="btn-reset">さいしょのカードにもどす</button>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // 初期プリセットデータ
+      const DEFAULT_WORDS_5 = [
+        { text: 'かきくえば', sub: '柿くへば', reading: 'かきくえば' },
+        { text: 'あきぞらに', sub: '秋空に', reading: 'あきぞらに' },
+        { text: 'はれしそら', sub: '晴れし空', reading: 'はれしそら' },
+        { text: 'きんいろの', sub: '金色の', reading: 'きんいろの' },
+        { text: 'きりひとは', sub: '桐一葉', reading: 'きりひとは' },
+        { text: 'こうえんで', sub: '', reading: 'こうえんで' },
+        { text: 'あさがおが', sub: '', reading: 'あさがおが' },
+        { text: 'やすみじかん', sub: '', reading: 'やすみじかん' },
+        { text: 'そらを飛ぶ', sub: '', reading: 'そらをとぶ' },
+        { text: '夕やけの', sub: '', reading: 'ゆうやけの' }
+      ];
+
+      const DEFAULT_WORDS_7 = [
+        { text: 'かねがなるなり', sub: '鐘が鳴るなり', reading: 'かねがなるなり' },
+        { text: 'ふきたくなりて', sub: '吹きたくなりて', reading: 'ふきたくなりて' },
+        { text: 'ひあたりながら', sub: '日当たりながら', reading: 'ひあたりながら' },
+        { text: 'ほうりゅうじ', sub: '法隆寺', reading: 'ほうりゅうじ' },
+        { text: 'ちいさきとりの', sub: 'ちひさき鳥の', reading: 'ちいさきとりの' },
+        { text: 'みんなで走る', sub: '', reading: 'みんなではしる' },
+        { text: '風が吹きぬける', sub: '', reading: 'かぜがふきぬける' },
+        { text: '笑顔あふれて', sub: '', reading: 'えがおあふれて' },
+        { text: '赤くそまるよ', sub: '', reading: 'あかくそまるよ' },
+        { text: '楽しくあそぶ', sub: '', reading: 'たのしくあそぶ' }
+      ];
+
+      const STORAGE_KEY = 'haiku_tanka_cards_v1';
+
+      // モードごとの構成定義
+      const MODES = {
+        haiku: [
+          { label: '初句（しょく）', mora: 5 },
+          { label: '二句（にく）', mora: 7 },
+          { label: '三句（さんく）', mora: 5 }
+        ],
+        tanka: [
+          { label: '初句（しょく）', mora: 5 },
+          { label: '二句（にく）', mora: 7 },
+          { label: '三句（さんく）', mora: 5 },
+          { label: '四句（しく）', mora: 7 },
+          { label: '結句（けっく）', mora: 7 }
+        ]
+      };
+
+      // アプリ状態
+      let wordBank = loadWordBank();
+      let currentMode = 'haiku';
+      let currentSlots = []; // [{ mora, wordIndex, locked }]
+      let isVertical = true;
+      let speechRate = 0.72;
+      let isSpeaking = false;
+      let speechSessionId = 0;
+      let speechTimer = null;
+      let addWordMora = 5;
+
+      // DOM要素
+      const btnModeHaiku = document.getElementById('btnModeHaiku');
+      const btnModeTanka = document.getElementById('btnModeTanka');
+      const cardsStack = document.getElementById('cardsStack');
+      const poemDisplay = document.getElementById('poemDisplay');
+      const btnShuffleAll = document.getElementById('btnShuffleAll');
+      const btnSpeak = document.getElementById('btnSpeak');
+      const btnToggleDirection = document.getElementById('btnToggleDirection');
+      const speedButtons = document.querySelectorAll('.speed-btn');
+
+      const creatorForm = document.getElementById('creatorForm');
+      const selectType5 = document.getElementById('selectType5');
+      const selectType7 = document.getElementById('selectType7');
+      const inputWord = document.getElementById('inputWord');
+      const inputReading = document.getElementById('inputReading');
+      const toastMsg = document.getElementById('toastMsg');
+      const bankList5 = document.getElementById('bankList5');
+      const bankList7 = document.getElementById('bankList7');
+      const count5 = document.getElementById('count5');
+      const count7 = document.getElementById('count7');
+      const wordCountLabel = document.getElementById('wordCountLabel');
+      const btnResetWords = document.getElementById('btnResetWords');
+
+      // localStorage 読み書き
+      function loadWordBank() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed[5]) && parsed[5].length > 0 && Array.isArray(parsed[7]) && parsed[7].length > 0) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          // ストレージ使用不可の環境ではそのまま初期値を使用
+        }
+        return {
+          5: DEFAULT_WORDS_5.map(w => ({ ...w })),
+          7: DEFAULT_WORDS_7.map(w => ({ ...w }))
+        };
+      }
+
+      function saveWordBank() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(wordBank));
+        } catch (e) {
+          // 無視
+        }
+      }
+
+      // 現在の言葉と別のインデックスをランダム取得
+      function getRandomIndex(mora, excludeIndex) {
+        const list = wordBank[mora];
+        if (list.length <= 1) return 0;
+        let next = Math.floor(Math.random() * list.length);
+        let guard = 0;
+        while (next === excludeIndex && guard < 15) {
+          next = Math.floor(Math.random() * list.length);
+          guard++;
+        }
+        return next;
+      }
+
+      // スロット初期化
+      function initMode(mode) {
+        stopSpeaking();
+        currentMode = mode;
+
+        btnModeHaiku.classList.toggle('active', mode === 'haiku');
+        btnModeHaiku.setAttribute('aria-selected', mode === 'haiku');
+        btnModeTanka.classList.toggle('active', mode === 'tanka');
+        btnModeTanka.classList.toggle('tanka-active', mode === 'tanka');
+        btnModeTanka.setAttribute('aria-selected', mode === 'tanka');
+
+        const spec = MODES[mode];
+        const used5 = new Set();
+        const used7 = new Set();
+
+        currentSlots = spec.map((item) => {
+          const usedSet = item.mora === 5 ? used5 : used7;
+          let idx = getRandomIndex(item.mora, -1);
+          // なるべく同じ言葉がかぶらないように選ぶ
+          for (let tries = 0; tries < 10; tries++) {
+            if (!usedSet.has(idx)) break;
+            idx = getRandomIndex(item.mora, -1);
+          }
+          usedSet.add(idx);
+          return {
+            label: item.label,
+            mora: item.mora,
+            wordIndex: idx,
+            locked: false
+          };
+        });
+
+        renderCards();
+        renderPoem();
+      }
+
+      // カード描画
+      function renderCards() {
+        cardsStack.innerHTML = '';
+
+        currentSlots.forEach((slot, i) => {
+          const word = wordBank[slot.mora][slot.wordIndex] || wordBank[slot.mora][0];
+
+          const row = document.createElement('div');
+          row.className = 'card-row';
+
+          const card = document.createElement('div');
+          card.className = `word-card type-${slot.mora}` + (slot.locked ? ' locked' : '');
+          card.dataset.index = i;
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('aria-label', `${slot.label} ${slot.mora}音 ${word.text}。タップして別の言葉に変える`);
+
+          card.innerHTML = `
+            <div class="card-meta">
+              <span class="ku-label">${slot.label}</span>
+              <span class="mora-badge">${slot.mora}音</span>
+            </div>
+            <div class="card-word-wrap">
+              <div class="card-word-main">${escapeHtml(word.text)}</div>
+              ${word.sub ? `<div class="card-word-sub">（${escapeHtml(word.sub)}）</div>` : ''}
+            </div>
+            <div class="card-tap-icon" aria-hidden="true">🔄</div>
+          `;
+
+          const handleFlip = () => {
+            if (slot.locked) {
+              // ロック中でもタップしたら解除を促す揺れや案内ではなく、個別タップならロック中でもめくれるorロック尊重
+              // 児童が混乱しないよう、個別タップ時はロックを外さずめくらない代わりにヒントを出す
+              showToast('カギ（🔒）がかかっているよ。カギをおして外すとめくれるよ！', true);
+              return;
+            }
+            flipSlot(i);
+          };
+
+          card.addEventListener('click', handleFlip);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleFlip();
+            }
+          });
+
+          // ロックボタン（気に入った句を固定）
+          const lockBtn = document.createElement('button');
+          lockBtn.type = 'button';
+          lockBtn.className = 'lock-btn' + (slot.locked ? ' is-locked' : '');
+          lockBtn.title = slot.locked ? 'カギをはずす' : 'このカードをこていする';
+          lockBtn.setAttribute('aria-label', slot.locked ? 'カギをはずす' : 'このカードをこていする');
+          lockBtn.textContent = slot.locked ? '🔒' : '🔓';
+          lockBtn.addEventListener('click', () => {
+            slot.locked = !slot.locked;
+            lockBtn.classList.toggle('is-locked', slot.locked);
+            lockBtn.textContent = slot.locked ? '🔒' : '🔓';
+            lockBtn.title = slot.locked ? 'カギをはずす' : 'このカードをこていする';
+            card.classList.toggle('locked', slot.locked);
+          });
+
+          row.appendChild(card);
+          row.appendChild(lockBtn);
+          cardsStack.appendChild(row);
+        });
+      }
+
+      // 特定の段をアニメーション付きでめくる
+      function flipSlot(slotIndex, forcedWordIndex = null) {
+        stopSpeaking();
+        const slot = currentSlots[slotIndex];
+        const cardEl = cardsStack.querySelector(`.word-card[data-index="${slotIndex}"]`);
+        if (!cardEl) return;
+
+        // 連続クリック対応のため一度クラスを外す
+        cardEl.classList.remove('flipping');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('flipping');
+
+        const nextIdx = forcedWordIndex !== null
+          ? forcedWordIndex
+          : getRandomIndex(slot.mora, slot.wordIndex);
+
+        slot.wordIndex = nextIdx;
+
+        // ちょうどカードが90度回転して見えない瞬間に文字を切り替える
+        setTimeout(() => {
+          const word = wordBank[slot.mora][slot.wordIndex];
+          const wrap = cardEl.querySelector('.card-word-wrap');
+          if (wrap && word) {
+            wrap.innerHTML = `
+              <div class="card-word-main">${escapeHtml(word.text)}</div>
+              ${word.sub ? `<div class="card-word-sub">（${escapeHtml(word.sub)}）</div>` : ''}
+            `;
+            cardEl.setAttribute('aria-label', `${slot.label} ${slot.mora}音 ${word.text}。タップして別の言葉に変える`);
+          }
+          renderPoem();
+        }, 160);
+
+        setTimeout(() => {
+          cardEl.classList.remove('flipping');
+        }, 380);
+      }
+
+      // まとめてシャッフル（時間差でパラパラめくる）
+      function shuffleAll() {
+        stopSpeaking();
+        const unlockedCount = currentSlots.filter(s => !s.locked).length;
+        if (unlockedCount === 0) {
+          showToast('すべてのカードにカギ（🔒）がかかっているよ！', true);
+          return;
+        }
+
+        let delay = 0;
+        currentSlots.forEach((slot, idx) => {
+          if (slot.locked) return;
+          setTimeout(() => {
+            flipSlot(idx);
+          }, delay);
+          delay += 95;
+        });
+      }
+
+      // 完成作品の描画
+      function renderPoem() {
+        poemDisplay.innerHTML = '';
+        poemDisplay.className = 'poem-display ' + (isVertical ? 'vertical' : 'horizontal');
+
+        currentSlots.forEach((slot, i) => {
+          const word = wordBank[slot.mora][slot.wordIndex] || wordBank[slot.mora][0];
+          const line = document.createElement('div');
+          line.className = 'poem-line';
+          line.dataset.index = i;
+          line.textContent = word.text;
+          poemDisplay.appendChild(line);
+        });
+      }
+
+      // 音声読み上げ（Web Speech API）
+      function getJapaneseVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices();
+        return voices.find(v => v.lang === 'ja-JP') || voices.find(v => v.lang.startsWith('ja')) || null;
+      }
+
+      function clearSpeakingHighlight() {
+        document.querySelectorAll('.word-card.speaking, .poem-line.speaking').forEach(el => {
+          el.classList.remove('speaking');
+        });
+      }
+
+      function stopSpeaking() {
+        speechSessionId++;
+        if (speechTimer) {
+          clearTimeout(speechTimer);
+          speechTimer = null;
+        }
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        isSpeaking = false;
+        clearSpeakingHighlight();
+        btnSpeak.classList.remove('speaking-now');
+        btnSpeak.textContent = '🔊 声に出して読む';
+      }
+
+      function speakPoem() {
+        if (!('speechSynthesis' in window)) {
+          showToast('このブラウザでは音声読み上げ機能がつかえないようです。', true);
+          return;
+        }
+
+        if (isSpeaking) {
+          stopSpeaking();
+          return;
+        }
+
+        stopSpeaking();
+        isSpeaking = true;
+        const currentSession = ++speechSessionId;
+        btnSpeak.classList.add('speaking-now');
+        btnSpeak.textContent = '⏹️ よみあげをとめる';
+
+        const jpVoice = getJapaneseVoice();
+
+        function speakLine(index) {
+          if (currentSession !== speechSessionId) return;
+
+          if (index >= currentSlots.length) {
+            stopSpeaking();
+            return;
+          }
+
+          clearSpeakingHighlight();
+          const cardEl = cardsStack.querySelector(`.word-card[data-index="${index}"]`);
+          const lineEl = poemDisplay.querySelector(`.poem-line[data-index="${index}"]`);
+          if (cardEl) cardEl.classList.add('speaking');
+          if (lineEl) lineEl.classList.add('speaking');
+
+          const slot = currentSlots[index];
+          const word = wordBank[slot.mora][slot.wordIndex];
+          const utter = new SpeechSynthesisUtterance(word.reading || word.text);
+          utter.lang = 'ja-JP';
+          if (jpVoice) utter.voice = jpVoice;
+          utter.rate = speechRate;
+          utter.pitch = 1.05;
+
+          utter.onend = () => {
+            if (currentSession !== speechSessionId) return;
+            // 俳句・短歌らしい「間（ま）」をつくる
+            const pauseMs = (currentMode === 'tanka' && index === 2) ? 620 : 420;
+            speechTimer = setTimeout(() => {
+              speakLine(index + 1);
+            }, pauseMs);
+          };
+
+          utter.onerror = () => {
+            if (currentSession !== speechSessionId) return;
+            stopSpeaking();
+          };
+
+          window.speechSynthesis.speak(utter);
+        }
+
+        speakLine(0);
+      }
+
+      // 登録カード一覧の描画
+      function renderWordBank() {
+        bankList5.innerHTML = '';
+        bankList7.innerHTML = '';
+
+        [5, 7].forEach((mora) => {
+          const targetEl = mora === 5 ? bankList5 : bankList7;
+          wordBank[mora].forEach((word, idx) => {
+            const chip = document.createElement('span');
+            chip.className = `word-chip chip-${mora}`;
+            const label = word.sub ? `${word.text}（${word.sub}）` : word.text;
+            chip.innerHTML = `<span>${escapeHtml(label)}</span>`;
+
+            // 最低1枚は残す
+            if (wordBank[mora].length > 1) {
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'chip-delete';
+              delBtn.title = 'このカードをけす';
+              delBtn.textContent = '×';
+              delBtn.addEventListener('click', () => {
+                deleteWord(mora, idx);
+              });
+              chip.appendChild(delBtn);
+            }
+
+            targetEl.appendChild(chip);
+          });
+        });
+
+        count5.textContent = wordBank[5].length;
+        count7.textContent = wordBank[7].length;
+        wordCountLabel.textContent = `5音：${wordBank[5].length}まい ／ 7音：${wordBank[7].length}まい`;
+      }
+
+      function deleteWord(mora, idx) {
+        if (wordBank[mora].length <= 1) return;
+        wordBank[mora].splice(idx, 1);
+        saveWordBank();
+
+        // 現在のスロットが範囲外にならないように調整
+        currentSlots.forEach((slot) => {
+          if (slot.mora === mora) {
+            if (slot.wordIndex >= wordBank[mora].length) {
+              slot.wordIndex = 0;
+            } else if (slot.wordIndex > idx) {
+              slot.wordIndex--;
+            }
+          }
+        });
+
+        renderWordBank();
+        renderCards();
+        renderPoem();
+      }
+
+      // メッセージ表示
+      let toastTimer = null;
+      function showToast(message, isError = false) {
+        toastMsg.textContent = message;
+        toastMsg.classList.toggle('error', isError);
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastMsg.textContent = '';
+        }, 3500);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // イベント登録
+      btnModeHaiku.addEventListener('click', () => {
+        if (currentMode !== 'haiku') initMode('haiku');
+      });
+
+      btnModeTanka.addEventListener('click', () => {
+        if (currentMode !== 'tanka') initMode('tanka');
+      });
+
+      btnShuffleAll.addEventListener('click', shuffleAll);
+      btnSpeak.addEventListener('click', speakPoem);
+
+      btnToggleDirection.addEventListener('click', () => {
+        isVertical = !isVertical;
+        btnToggleDirection.textContent = isVertical ? 'よこがきにする' : 'たてがきにする';
+        renderPoem();
+      });
+
+      speedButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          speedButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          speechRate = parseFloat(btn.dataset.rate);
+        });
+      });
+
+      selectType5.addEventListener('click', () => {
+        addWordMora = 5;
+        selectType5.classList.add('active-5');
+        selectType7.classList.remove('active-7');
+      });
+
+      selectType7.addEventListener('click', () => {
+        addWordMora = 7;
+        selectType7.classList.add('active-7');
+        selectType5.classList.remove('active-5');
+      });
+
+      creatorForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = inputWord.value.trim();
+        const reading = inputReading.value.trim() || text;
+
+        if (!text) {
+          showToast('ことばを入力してね！', true);
+          return;
+        }
+
+        const exists = wordBank[addWordMora].some(w => w.text === text);
+        if (exists) {
+          showToast(`「${text}」はもう入っているよ！`, true);
+          return;
+        }
+
+        wordBank[addWordMora].push({ text, sub: '', reading });
+        saveWordBank();
+        renderWordBank();
+
+        const newIdx = wordBank[addWordMora].length - 1;
+        // 今の画面にある同じ音数の未ロックカードにすぐ反映して体験させる
+        const targetSlotIdx = currentSlots.findIndex(s => s.mora === addWordMora && !s.locked);
+        if (targetSlotIdx !== -1) {
+          flipSlot(targetSlotIdx, newIdx);
+        }
+
+        inputWord.value = '';
+        inputReading.value = '';
+        showToast(`「${text}」を ${addWordMora}音のカードに追加したよ！`);
+      });
+
+      btnResetWords.addEventListener('click', () => {
+        if (!confirm('追加したカードをけして、さいしょのカードにもどしますか？')) return;
+        wordBank = {
+          5: DEFAULT_WORDS_5.map(w => ({ ...w })),
+          7: DEFAULT_WORDS_7.map(w => ({ ...w }))
+        };
+        saveWordBank();
+        renderWordBank();
+        initMode(currentMode);
+        showToast('さいしょのカードにもどしたよ！');
+      });
+
+      // 音声リストの事前読み込み対策（Chrome等）
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.getVoices();
+        };
+      }
+
+      // 初期起動
+      renderWordBank();
+      initMode('haiku');
+    })();
+  </script>
+</body>
+</html>
